@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Pour toi 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background: #0f0f0f;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Particles background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0.2;
+            }
+            50% {
+                transform: translateY(-20px) translateX(10px);
+                opacity: 0.6;
+            }
+        }
+
+        /* Screen container */
+        .screen-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            opacity: 0;
+            transform: translateY(100%);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+        }
+
+        .screen.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .screen.exit {
+            opacity: 0;
+            transform: translateY(-100%);
+        }
+
+        /* Screen 1 - Opening */
+        #screen1 {
+            background: #0f0f0f;
+        }
+
+        .opening-text {
+            text-align: center;
+            font-size: 1.4rem;
+            line-height: 1.8;
+            margin-bottom: 3rem;
+            opacity: 0;
+        }
+
+        .opening-text.show {
+            animation: fadeIn 1.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .typewriter-line {
+            opacity: 0;
+            margin-bottom: 1rem;
+        }
+
+        .typewriter-line.show {
+            animation: typewriterFade 1s forwards;
+        }
+
+        @keyframes typewriterFade {
+            to { opacity: 1; }
+        }
+
+        .btn {
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+            transition: all 0.3s ease;
+            opacity: 0;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .btn.show {
+            animation: btnAppear 0.6s forwards;
+        }
+
+        @keyframes btnAppear {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .btn.pulse {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+            }
+            50% {
+                transform: scale(1.03);
+                box-shadow: 0 10px 30px rgba(255, 107, 107, 0.5);
+            }
+        }
+
+        /* Screen 2 - J'assume */
+        #screen2 {
+            background: linear-gradient(180deg, #0f0f0f 0%, #1a1520 100%);
+        }
+
+        .text-block {
+            text-align: center;
+            font-size: 1.25rem;
+            line-height: 1.9;
+            margin-bottom: 2.5rem;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .text-block.show {
+            animation: slideUp 0.8s forwards;
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .text-block p {
+            margin-bottom: 1.2rem;
+        }
+
+        .highlight {
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+
+        /* Screen 3 - Interactive */
+        #screen3 {
+            background: linear-gradient(180deg, #1a1520 0%, #1f1a28 100%);
+        }
+
+        .interactive-btn {
+            padding: 1.2rem 2.5rem;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.4);
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .interactive-btn:active {
+            transform: scale(0.95);
+        }
+
+        .cards-container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            font-size: 1.1rem;
+            line-height: 1.7;
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+
+        .card.show {
+            animation: cardSlide 0.6s forwards;
+        }
+
+        @keyframes cardSlide {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Screen 4 - Engagement */
+        #screen4 {
+            background: linear-gradient(180deg, #1f1a28 0%, #251f30 100%);
+        }
+
+        .engagement-text {
+            text-align: center;
+            font-size: 1.3rem;
+            line-height: 2;
+            opacity: 0;
+            max-width: 350px;
+        }
+
+        .engagement-text.show {
+            animation: fadeIn 1.2s forwards;
+        }
+
+        .engagement-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        /* Screen 5 - Final */
+        #screen5 {
+            background: linear-gradient(180deg, #251f30 0%, #2d1f35 100%);
+            justify-content: center;
+        }
+
+        .final-text {
+            text-align: center;
+            margin-bottom: 2rem;
+            opacity: 0;
+        }
+
+        .final-text.show {
+            animation: fadeIn 1s forwards;
+        }
+
+        .final-main {
+            font-size: 1.6rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        .final-question {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 300;
+        }
+
+        .final-btn {
+            padding: 1.3rem 4rem;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, #ff6b6b, #ff8787);
+            border: none;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.4);
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .final-btn.show {
+            animation: btnAppear 0.8s 0.5s forwards;
+        }
+
+        .final-btn.pulse-strong {
+            animation: pulseStrong 1.8s infinite;
+        }
+
+        @keyframes pulseStrong {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 15px 40px rgba(255, 107, 107, 0.4);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 20px 50px rgba(255, 107, 107, 0.6);
+            }
+        }
+
+        .final-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Response animation */
+        .response {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            text-align: center;
+        }
+
+        .response.show {
+            animation: responseAppear 0.8s forwards;
+        }
+
+        @keyframes responseAppear {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            60% {
+                transform: translate(-50%, -50%) scale(1.1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .heart-animation {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: heartBeat 1s infinite;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            10%, 30% { transform: scale(1.2); }
+            20%, 40% { transform: scale(1); }
+        }
+
+        .response-message {
+            font-size: 1.4rem;
+            line-height: 1.8;
+            max-width: 320px;
+        }
+
+        /* Navigation dots */
+        .nav-dots {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.5rem;
+            z-index: 100;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: #ff6b6b;
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Navigation dots -->
+    <div class="nav-dots" id="navDots"></div>
+
+    <!-- Screen Container -->
+    <div class="screen-container">
+        <!-- Screen 1: Opening -->
+        <div class="screen active" id="screen1">
+            <div class="opening-text" id="openingText">
+                <div class="typewriter-line">J'ai quelque chose à te dire…</div>
+                <div class="typewriter-line">Et cette fois, je veux être sincère.</div>
+            </div>
+            <button class="btn" id="continueBtn1" onclick="goToScreen(2)">Continue</button>
+        </div>
+
+        <!-- Screen 2: J'assume -->
+        <div class="screen" id="screen2">
+            <div class="text-block" id="block1">
+                <p class="highlight">Le 14 février…</p>
+                <p>J'aurais dû faire mieux.</p>
+            </div>
+            <div class="text-block" id="block2">
+                <p>J'ai eu peur de mal faire.</p>
+                <p>Et au final, j'ai mal fait.</p>
+            </div>
+            <div class="text-block" id="block3">
+                <p class="highlight">Et tu ne méritais pas ça.</p>
+            </div>
+        </div>
+
+        <!-- Screen 3: Interactive -->
+        <div class="screen" id="screen3">
+            <button class="interactive-btn" id="interactiveBtn" onclick="showCards()">
+                ❤️ Pourquoi tu es importante pour moi
+            </button>
+            <div class="cards-container" id="cardsContainer"></div>
+        </div>
+
+        <!-- Screen 4: Engagement -->
+        <div class="screen" id="screen4">
+            <div class="engagement-text" id="engagementText">
+                <p>Je ne promets pas d'être parfait.</p>
+                <p>Je promets de faire mieux.</p>
+                <p>De t'aimer avec constance.</p>
+                <p class="highlight">Et de te le prouver par des actes.</p>
+            </div>
+        </div>
+
+        <!-- Screen 5: Final -->
+        <div class="screen" id="screen5">
+            <div class="final-text" id="finalText">
+                <div class="final-main">
+                    Tu es précieuse.<br>
+                    Et je ne veux pas te perdre.
+                </div>
+                <div class="final-question">
+                    Est-ce que tu me laisses te montrer<br>que je peux faire mieux ?
+                </div>
+            </div>
+            <button class="final-btn" id="finalBtn" onclick="showFinalResponse()">
+                ❤️ Oui
+            </button>
+            <div class="response" id="response">
+                <div class="heart-animation">❤️</div>
+                <div class="response-message">
+                    Merci de me donner la chance<br>d'être meilleur pour toi.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentScreen = 1;
+        const totalScreens = 5;
+
+        // Create particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (4 + Math.random() * 4) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Create navigation dots
+        function createNavDots() {
+            const container = document.getElementById('navDots');
+            for (let i = 1; i <= totalScreens; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                if (i === 1) dot.classList.add('active');
+                container.appendChild(dot);
+            }
+        }
+
+        // Update navigation dots
+        function updateNavDots(screenNum) {
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index + 1 === screenNum);
+            });
+        }
+
+        // Go to specific screen
+        function goToScreen(screenNum) {
+            if (screenNum === currentScreen) return;
+
+            const current = document.getElementById(`screen${currentScreen}`);
+            const next = document.getElementById(`screen${screenNum}`);
+
+            current.classList.add('exit');
+            current.classList.remove('active');
+
+            setTimeout(() => {
+                current.classList.remove('exit');
+                next.classList.add('active');
+                currentScreen = screenNum;
+                updateNavDots(screenNum);
+                initializeScreen(screenNum);
+            }, 300);
+        }
+
+        // Initialize screen animations
+        function initializeScreen(screenNum) {
+            switch(screenNum) {
+                case 2:
+                    setTimeout(() => document.getElementById('block1').classList.add('show'), 200);
+                    setTimeout(() => document.getElementById('block2').classList.add('show'), 1500);
+                    setTimeout(() => document.getElementById('block3').classList.add('show'), 3000);
+                    setTimeout(() => goToScreen(3), 5500);
+                    break;
+                case 3:
+                    // Interactive screen - waiting for user action
+                    break;
+                case 4:
+                    setTimeout(() => document.getElementById('engagementText').classList.add('show'), 200);
+                    setTimeout(() => goToScreen(5), 4500);
+                    break;
+                case 5:
+                    setTimeout(() => {
+                        document.getElementById('finalText').classList.add('show');
+                        document.getElementById('finalBtn').classList.add('show');
+                        setTimeout(() => {
+                            document.getElementById('finalBtn').classList.add('pulse-strong');
+                        }, 800);
+                    }, 200);
+                    break;
+            }
+        }
+
+        // Show cards animation
+        let cardsShown = false;
+        function showCards() {
+            if (cardsShown) return;
+            cardsShown = true;
+
+            const cards = [
+                'Ta force malgré tout ce que tu as vécu.',
+                'Ta sensibilité que peu savent voir.',
+                'Ta fidélité à toi-même.',
+                'La place unique que tu as dans ma vie.'
+            ];
+
+            document.getElementById('interactiveBtn').classList.add('hidden');
+            const container = document.getElementById('cardsContainer');
+
+            cards.forEach((text, index) => {
+                setTimeout(() => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.textContent = text;
+                    container.appendChild(card);
+                    
+                    setTimeout(() => {
+                        card.classList.add('show');
+                    }, 50);
+                }, index * 900);
+            });
+
+            setTimeout(() => goToScreen(4), cards.length * 900 + 2000);
+        }
+
+        // Show final response
+        function showFinalResponse() {
+            document.getElementById('finalText').classList.add('hidden');
+            document.getElementById('finalBtn').classList.add('hidden');
+            document.getElementById('navDots').classList.add('hidden');
+            
+            setTimeout(() => {
+                document.getElementById('response').classList.add('show');
+            }, 200);
+        }
+
+        // Screen 1 typewriter effect
+        function initScreen1() {
+            const lines = document.querySelectorAll('.typewriter-line');
+            
+            setTimeout(() => {
+                document.getElementById('openingText').classList.add('show');
+                lines[0].classList.add('show');
+            }, 500);
+
+            setTimeout(() => {
+                lines[1].classList.add('show');
+            }, 2000);
+
+            setTimeout(() => {
+                const btn = document.getElementById('continueBtn1');
+                btn.classList.add('show');
+                setTimeout(() => btn.classList.add('pulse'), 600);
+            }, 3500);
+        }
+
+        // Touch/Swipe support
+        let touchStartY = 0;
+        let touchEndY = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartY - touchEndY;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0 && currentScreen < totalScreens && currentScreen !== 3 && currentScreen !== 5) {
+                    // Swipe up - next screen (skip interactive screens)
+                    if (currentScreen === 1) goToScreen(2);
+                } else if (diff < 0 && currentScreen > 1 && currentScreen !== 2 && currentScreen !== 4) {
+                    // Swipe down - previous screen (only on screen 3)
+                    // Disabled auto-back swipe for smoother experience
+                }
+            }
+        }
+
+        // Initialize everything
+        window.addEventListener('load', () => {
+            createParticles();
+            createNavDots();
+            initScreen1();
+        });
+    </script>
+</body>
+</html>
+

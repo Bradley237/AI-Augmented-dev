@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Pour toi 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Music indicator */
+        .music-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 107, 107, 0.2);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .music-indicator.playing {
+            opacity: 1;
+            animation: musicPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes musicPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.4);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 20px 5px rgba(255, 107, 107, 0.2);
+            }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(255, 248, 240, 0.7);
+            border-radius: 50%;
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100px) translateX(var(--drift));
+                opacity: 0;
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 390px;
+            min-height: 500px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4),
+                        0 0 100px rgba(255, 107, 107, 0.1);
+            padding: 3rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem 2rem;
+            opacity: 0;
+            transform: translateY(30px);
+            pointer-events: none;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+                        transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .scene.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .scene.exit {
+            opacity: 0;
+            transform: translateY(-30px);
+            pointer-events: none;
+        }
+
+        .text-content {
+            margin-bottom: 3rem;
+        }
+
+        .text-content h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            color: #ff6b6b;
+            letter-spacing: -0.02em;
+        }
+
+        .text-content p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 400;
+            letter-spacing: 0.01em;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            font-size: 1.05rem;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3),
+                        0 0 0 0 rgba(255, 107, 107, 0.5);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn:hover {
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.4),
+                        0 0 0 0 rgba(255, 107, 107, 0.5);
+        }
+
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+            max-width: 320px;
+            position: relative;
+            min-height: 180px;
+            align-items: center;
+        }
+
+        .btn-yes {
+            position: relative;
+            z-index: 10;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        box-shadow 0.5s ease,
+                        filter 0.5s ease;
+        }
+
+        .btn-yes.grow {
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 20px rgba(255, 107, 107, 0.6));
+        }
+
+        .btn-yes.grow-more {
+            transform: scale(1.15);
+            filter: drop-shadow(0 0 25px rgba(255, 107, 107, 0.7));
+        }
+
+        .btn-yes.grow-final {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 30px rgba(255, 107, 107, 0.8));
+            animation: gentleGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes gentleGlow {
+            0%, 100% {
+                filter: drop-shadow(0 0 30px rgba(255, 107, 107, 0.8));
+            }
+            50% {
+                filter: drop-shadow(0 0 40px rgba(255, 107, 107, 1));
+            }
+        }
+
+        .btn-no {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background: linear-gradient(135deg, #6b6b6b 0%, #5a5a6f 100%);
+            z-index: 5;
+        }
+
+        .btn-no.shrink-1 {
+            transform: translateX(-50%) scale(0.92);
+        }
+
+        .btn-no.shrink-2 {
+            transform: translateX(-50%) scale(0.85);
+        }
+
+        .btn-no.shrink-3 {
+            transform: translateX(-50%) scale(0.75);
+        }
+
+        .btn-no.shrink-4 {
+            transform: translateX(-50%) scale(0.65);
+            opacity: 0.5;
+        }
+
+        .btn-no.stopped {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .character {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 2rem;
+            font-size: 5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        .character.show {
+            animation: characterAppear 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes characterAppear {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .character.happy {
+            animation: characterAppear 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+                       smile 0.8s 1s ease-in-out forwards;
+        }
+
+        @keyframes smile {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2) rotate(5deg);
+            }
+        }
+
+        .glow {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 107, 107, 0.4) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.6;
+                transform: scale(1.2);
+            }
+        }
+
+        .final-message {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #ff6b6b;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 1.5rem;
+            opacity: 0;
+            animation: heartFloat 3s ease-in-out forwards;
+        }
+
+        @keyframes heartFloat {
+            0% {
+                opacity: 0;
+                transform: translateY(0) scale(0);
+            }
+            20% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-200px) scale(1.5);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <!-- Music indicator -->
+    <div class="music-indicator" id="musicIndicator">🎵</div>
+    
+    <!-- Audio element -->
+    <audio id="backgroundMusic" preload="auto" loop>
+        <source src="I-Will-Trust-God-Daniel-Yem.mp3" type="audio/mpeg">
+        <source src="I-Will-Trust-God-Daniel-Yem.m4a" type="audio/mp4">
+        <source src="I-Will-Trust-God-Daniel-Yem.ogg" type="audio/ogg">
+    </audio>
+    
+    <div class="container">
+        <!-- Scene 1 -->
+        <div class="scene active" id="scene1">
+            <div class="text-content">
+                <h1>Tu es spéciale parce que</h1>
+                <p>ton cœur est rare, et moi je le sais. Tu transformes les épreuves en leçons, et ta sensibilité est ta plus grande force.</p>
+            </div>
+            <button class="btn" onclick="nextScene(2)">Continuer</button>
+        </div>
+
+        <!-- Scene 2 -->
+        <div class="scene" id="scene2">
+            <div class="text-content">
+                <h1>Je sais que…</h1>
+                <p>J’ai merdé, je te l’avoue… et tu as toutes les raisons de m’en vouloir. Parfois, je ne sais pas comment agir avec toi, par peur de te perdre. Mais ce que je ressens pour toi est vrai : tu es la plus belle chose qui me soit arrivée cette année, et je rêve que ce bonheur soit partagé.</p>
+            </div>
+            <button class="btn" onclick="nextScene(3)">Je comprends que </button>
+        </div>
+
+        <!-- Scene 3 -->
+        <div class="scene" id="scene3">
+            <div class="text-content">
+                <h1>J'aurais dû…</h1>
+                <p>faire plus pour toi pour cette journée.Je me suis trompé en pensant que cela ne t’importerait pas, et j’ai laissé tes sentiments de côté. Même à distance, j’aurais dû te prouver combien tu es spéciale pour moi, et que tu restes ma personne favorite.</p>
+            </div>
+            <button class="btn" onclick="nextScene(4)">Je ferai mieux</button>
+        </div>
+
+        <!-- Scene 4 -->
+        <div class="scene" id="scene4">
+            <div class="text-content">
+                <h1>Aujourd'hui je te promets…</h1>
+                <p>que tu sentiras à chaque moment de la journée combien tu comptes pour moi.</p>
+            </div>
+            <button class="btn" onclick="nextScene(5)">Je suis désolé</button>
+        </div>
+
+        <!-- Scene 5 -->
+        <div class="scene" id="scene5">
+            <div class="character show" id="character">🥺</div>
+            <div class="text-content">
+                <p style="font-size: 1.2rem; margin-bottom: 2rem;">Je te demande pardon…<br>Est-ce que tu me laisses une chance ?</p>
+            </div>
+            <div class="buttons-container">
+                <button class="btn btn-yes" id="btnYes" onclick="forgive()">❤️ Oui, je te laisse essayer</button>
+                <button class="btn btn-no" id="btnNo" onclick="moveButton()">🤨 Je ne vais pas te pardonner si facilement</button>
+            </div>
+        </div>
+
+        <!-- Final Scene -->
+        <div class="scene" id="sceneFinal">
+            <div class="glow"></div>
+            <div class="character happy" id="characterFinal">😊</div>
+            <div class="hearts" id="hearts"></div>
+            <div class="final-message">Tu es la meilleure chose<br>qui me soit arrivée. Je t'aime Lucia❤️</div>
+        </div>
+    </div>
+
+    <script>
+        let currentScene = 1;
+        let audioStarted = false;
+        const audio = document.getElementById('backgroundMusic');
+        const musicIndicator = document.getElementById('musicIndicator');
+        let fadeInterval = null;
+
+        // Create particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.setProperty('--drift', (Math.random() - 0.5) * 100 + 'px');
+                particle.style.animationDuration = (8 + Math.random() * 8) + 's';
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Audio fade-in function
+        function fadeInAudio() {
+            if (!audioStarted) {
+                audioStarted = true;
+                audio.volume = 0;
+                audio.play().then(() => {
+                    musicIndicator.classList.add('playing');
+                    let volume = 0;
+                    fadeInterval = setInterval(() => {
+                        if (volume < 1) {
+                            volume += 0.02;
+                            audio.volume = Math.min(volume, 1);
+                        } else {
+                            clearInterval(fadeInterval);
+                        }
+                    }, 40); // Fade in over 2 seconds
+                }).catch(err => {
+                    console.log('Audio play failed:', err);
+                });
+            }
+        }
+
+        // Audio fade-out function
+        function fadeOutAudio() {
+            if (fadeInterval) clearInterval(fadeInterval);
+            let volume = audio.volume;
+            fadeInterval = setInterval(() => {
+                if (volume > 0) {
+                    volume -= 0.01;
+                    audio.volume = Math.max(volume, 0);
+                } else {
+                    clearInterval(fadeInterval);
+                    audio.pause();
+                    musicIndicator.classList.remove('playing');
+                }
+            }, 30); // Fade out over 3 seconds
+        }
+
+        // Next scene transition
+        function nextScene(sceneNum) {
+            const current = document.getElementById(`scene${currentScene}`);
+            const next = document.getElementById(`scene${sceneNum}`);
+            
+            // Start audio on first button click (Scene 1 -> Scene 2)
+            if (currentScene === 1 && sceneNum === 2) {
+                fadeInAudio();
+            }
+            
+            current.classList.add('exit');
+            current.classList.remove('active');
+            
+            setTimeout(() => {
+                current.classList.remove('exit');
+                next.classList.add('active');
+                currentScene = sceneNum;
+            }, 800);
+        }
+
+        // Button movement logic
+        let moveAttempts = 0;
+        const maxAttempts = 4;
+
+        function moveButton() {
+            if (moveAttempts >= maxAttempts) {
+                return; // Stop moving after max attempts
+            }
+
+            moveAttempts++;
+            const btnNo = document.getElementById('btnNo');
+            const btnYes = document.getElementById('btnYes');
+            const container = document.querySelector('.buttons-container');
+            
+            // Get container dimensions
+            const containerRect = container.getBoundingClientRect();
+            const btnRect = btnNo.getBoundingClientRect();
+            
+            // Calculate safe boundaries (keep button inside container)
+            const maxX = containerRect.width - btnRect.width;
+            const maxY = containerRect.height - btnRect.height - 20; // Extra padding
+            
+            // Generate random position
+            const randomX = Math.random() * maxX;
+            const randomY = 20 + (Math.random() * (maxY - 20)); // Keep away from edges
+            
+            // Move the button
+            btnNo.style.left = randomX + 'px';
+            btnNo.style.top = randomY + 'px';
+            btnNo.style.transform = 'none'; // Reset transform for positioning
+            
+            // Shrink the No button based on attempts
+            btnNo.classList.remove('shrink-1', 'shrink-2', 'shrink-3', 'shrink-4');
+            if (moveAttempts === 1) {
+                btnNo.classList.add('shrink-1');
+            } else if (moveAttempts === 2) {
+                btnNo.classList.add('shrink-2');
+            } else if (moveAttempts === 3) {
+                btnNo.classList.add('shrink-3');
+            } else if (moveAttempts >= 4) {
+                btnNo.classList.add('shrink-4');
+            }
+            
+            // Grow the Yes button based on attempts
+            if (moveAttempts === 1) {
+                btnYes.classList.add('grow');
+            } else if (moveAttempts === 2) {
+                btnYes.classList.remove('grow');
+                btnYes.classList.add('grow-more');
+            } else if (moveAttempts >= 3) {
+                btnYes.classList.remove('grow-more');
+                btnYes.classList.add('grow-final');
+            }
+            
+            // Stop the button after max attempts
+            if (moveAttempts >= maxAttempts) {
+                btnNo.classList.add('stopped');
+                btnNo.style.cursor = 'not-allowed';
+            }
+        }
+
+        // Forgive action
+        function forgive() {
+            const current = document.getElementById('scene5');
+            const final = document.getElementById('sceneFinal');
+            
+            // Start fading out audio
+            fadeOutAudio();
+            
+            current.classList.add('exit');
+            current.classList.remove('active');
+            
+            setTimeout(() => {
+                current.classList.remove('exit');
+                final.classList.add('active');
+                
+                // Trigger character animation after scene transition
+                setTimeout(() => {
+                    createHearts();
+                }, 100);
+            }, 800);
+        }
+
+        // Create floating hearts
+        function createHearts() {
+            const container = document.getElementById('hearts');
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = '❤️';
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.animationDelay = Math.random() * 0.5 + 's';
+                    container.appendChild(heart);
+                }, i * 200);
+            }
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            createParticles();
+        });
+    </script>
+</body>
+</html>

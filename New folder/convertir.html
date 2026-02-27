@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Convertisseur du metre</title>
+</head>
+<body>
+
+<h2>Convertisseur du metre</h2>
+
+<input type="number" id="m" placeholder="Entrer la valeur en mètre">
+<button onclick="convertir()">Convertir</button>
+
+<p id="resultat"></p>
+
+<script>
+function convertir() {
+    var metre = document.getElementById("m").value;
+
+    if (metre === "" || metre < 0) {
+        document.getElementById("resultat").innerHTML = "Valeur invalide";
+    } else {
+        var dm = metre * 10;
+        var cm = metre * 100;
+        var mm = metre * 1000;
+
+        document.getElementById("resultat").innerHTML =
+            metre + " m = " + dm + " dm ";
+             metre + " m = "+ cm + " cm";
+              metre + " m = "+ mm + " mm";
+    }
+}
+</script>
+
+</body>
+</html>

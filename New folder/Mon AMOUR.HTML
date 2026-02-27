@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pour toi ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            overflow-x: hidden;
+            background: #0a0a0a;
+            color: #fff;
+        }
+
+        .section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .section.active {
+            opacity: 1;
+        }
+
+        /* Stars background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Section 1 - Opening */
+        #section1 {
+            position: relative;
+            z-index: 1;
+        }
+
+        .typewriter {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            line-height: 1.6;
+            max-width: 800px;
+            overflow: hidden;
+            white-space: pre-wrap;
+        }
+
+        .typewriter-text {
+            display: inline;
+            border-right: 3px solid rgba(255, 255, 255, 0.75);
+            animation: blink 0.75s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        .continue-btn {
+            padding: 1.2rem 2.5rem;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .continue-btn.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .continue-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Section 2 - J'assume */
+        #section2 {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .heartbeat {
+            position: absolute;
+            font-size: 100px;
+            opacity: 0.1;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            10%, 30% { transform: scale(1.1); }
+            20%, 40% { transform: scale(1); }
+        }
+
+        .fade-in-text {
+            font-size: 1.8rem;
+            line-height: 2.2;
+            max-width: 700px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .fade-in-text.show {
+            animation: fadeInUp 1s forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        /* Section 3 - Interactive */
+        #section3 {
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+        }
+
+        .interactive-btn {
+            padding: 1.5rem 3rem;
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 3rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+        }
+
+        .interactive-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(233, 69, 96, 0.6);
+        }
+
+        .reasons-container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .reason {
+            font-size: 1.6rem;
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            opacity: 0;
+            transform: translateX(-50px);
+            backdrop-filter: blur(10px);
+        }
+
+        .reason.show {
+            animation: slideInGlow 0.8s forwards;
+        }
+
+        @keyframes slideInGlow {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+                box-shadow: 0 0 20px rgba(255, 107, 107, 0.3);
+            }
+        }
+
+        /* Section 4 - Engagement */
+        #section4 {
+            background: linear-gradient(135deg, #16213e 0%, #1a1a2e 100%);
+        }
+
+        .parallax-text {
+            font-size: 1.9rem;
+            line-height: 2.3;
+            max-width: 700px;
+            text-align: center;
+            opacity: 0;
+        }
+
+        .parallax-text.show {
+            animation: parallaxUp 1.2s forwards;
+        }
+
+        @keyframes parallaxUp {
+            to {
+                opacity: 1;
+                transform: translateY(-20px);
+            }
+        }
+
+        .parallax-text p {
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+        }
+
+        /* Section 5 - Final */
+        #section5 {
+            background: linear-gradient(135deg, #1a1a2e 0%, #2d2d44 100%);
+        }
+
+        .final-text {
+            font-size: 2.2rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            max-width: 800px;
+            opacity: 0;
+        }
+
+        .final-text.show {
+            animation: fadeInUp 1s forwards;
+        }
+
+        .final-btn {
+            padding: 2rem 4rem;
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, #ff6b6b, #ff8787);
+            border: none;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 20px 50px rgba(255, 107, 107, 0.4);
+            animation: pulseFinal 2s infinite;
+            opacity: 0;
+        }
+
+        .final-btn.show {
+            opacity: 1;
+        }
+
+        @keyframes pulseFinal {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 20px 50px rgba(255, 107, 107, 0.4);
+            }
+            50% {
+                transform: scale(1.08);
+                box-shadow: 0 25px 60px rgba(255, 107, 107, 0.6);
+            }
+        }
+
+        .final-btn:hover {
+            transform: scale(1.1) !important;
+            background: linear-gradient(135deg, #ff8787, #ffa07a);
+        }
+
+        .response-message {
+            margin-top: 3rem;
+            font-size: 2.5rem;
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        .response-message.show {
+            animation: popIn 0.6s forwards;
+        }
+
+        @keyframes popIn {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            animation: bounce 2s infinite;
+            z-index: 100;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .typewriter {
+                font-size: 1.4rem;
+            }
+            .fade-in-text {
+                font-size: 1.3rem;
+            }
+            .reason {
+                font-size: 1.2rem;
+            }
+            .parallax-text {
+                font-size: 1.4rem;
+            }
+            .final-text {
+                font-size: 1.6rem;
+            }
+            .continue-btn, .interactive-btn, .final-btn {
+                font-size: 1rem;
+                padding: 1rem 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Stars background -->
+    <div class="stars" id="stars"></div>
+
+    <!-- Section 1: Opening -->
+    <section class="section active" id="section1">
+        <div class="typewriter">
+            <span class="typewriter-text" id="typewriter"></span>
+        </div>
+        <button class="continue-btn" id="continueBtn" onclick="goToSection(2)">
+            Mais laisse-moi t'expliquer
+        </button>
+    </section>
+
+    <!-- Section 2: J'assume -->
+    <section class="section" id="section2">
+        <div class="heartbeat">❤️</div>
+        <div class="fade-in-text" id="fadeText">
+            <p>Le 14 février, j'aurais dû te montrer à quel point tu comptes.</p>
+            <p>Pas par peur.</p>
+            <p>Pas par hésitation.</p>
+            <p>Juste par amour.</p>
+        </div>
+    </section>
+
+    <!-- Section 3: Interactive -->
+    <section class="section" id="section3">
+        <button class="interactive-btn" id="interactiveBtn" onclick="showReasons()">
+            Pourquoi tu es spéciale ? ✨
+        </button>
+        <div class="reasons-container" id="reasonsContainer"></div>
+    </section>
+
+    <!-- Section 4: Engagement -->
+    <section class="section" id="section4">
+        <div class="parallax-text" id="parallaxText">
+            <p>Je ne promets pas d'être parfait.</p>
+            <p>Je promets de faire mieux.</p>
+            <p>De t'aimer avec constance.</p>
+            <p>De te prouver chaque jour que tu mérites le meilleur.</p>
+        </div>
+    </section>
+
+    <!-- Section 5: Final -->
+    <section class="section" id="section5">
+        <div class="final-text" id="finalText">
+            Est-ce que tu me laisses te montrer que je peux faire mieux ?
+        </div>
+        <button class="final-btn" id="finalBtn" onclick="showResponse()">
+            ❤️ Oui, je te laisse essayer
+        </button>
+        <div class="response-message" id="responseMessage">
+            Merci de me donner cette chance... 💕
+        </div>
+    </section>
+
+    <div class="scroll-indicator" id="scrollIndicator">
+        Scroll ↓
+    </div>
+
+    <script>
+        // Create stars
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Typewriter effect
+        function typeWriter(text, element, speed = 50) {
+            let i = 0;
+            element.textContent = '';
+            
+            function type() {
+                if (i < text.length) {
+                    element.textContent += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    // Remove cursor and show button
+                    element.style.borderRight = 'none';
+                    setTimeout(() => {
+                        document.getElementById('continueBtn').classList.add('show');
+                    }, 500);
+                }
+            }
+            
+            type();
+        }
+
+        // Navigate to section
+        function goToSection(sectionNum) {
+            const sections = document.querySelectorAll('.section');
+            const targetSection = document.getElementById(`section${sectionNum}`);
+            
+            targetSection.scrollIntoView({ behavior: 'smooth' });
+            
+            setTimeout(() => {
+                sections.forEach(s => s.classList.remove('active'));
+                targetSection.classList.add('active');
+                
+                // Trigger animations for each section
+                if (sectionNum === 2) {
+                    setTimeout(() => {
+                        document.getElementById('fadeText').classList.add('show');
+                    }, 300);
+                } else if (sectionNum === 4) {
+                    setTimeout(() => {
+                        document.getElementById('parallaxText').classList.add('show');
+                    }, 300);
+                } else if (sectionNum === 5) {
+                    setTimeout(() => {
+                        document.getElementById('finalText').classList.add('show');
+                        document.getElementById('finalBtn').classList.add('show');
+                    }, 300);
+                }
+            }, 500);
+        }
+
+        // Show reasons
+        let reasonsShown = false;
+        function showReasons() {
+            if (reasonsShown) return;
+            reasonsShown = true;
+            
+            const reasons = [
+                'Parce que tu es forte malgré tout.',
+                'Parce que tu restes fidèle à toi-même.',
+                'Parce que ta sensibilité est une force.',
+                'Parce que ton cœur est rare.'
+            ];
+            
+            const container = document.getElementById('reasonsContainer');
+            document.getElementById('interactiveBtn').style.display = 'none';
+            
+            reasons.forEach((reason, index) => {
+                setTimeout(() => {
+                    const reasonDiv = document.createElement('div');
+                    reasonDiv.className = 'reason';
+                    reasonDiv.textContent = reason;
+                    container.appendChild(reasonDiv);
+                    
+                    setTimeout(() => {
+                        reasonDiv.classList.add('show');
+                    }, 50);
+                }, index * 800);
+            });
+        }
+
+        // Show response
+        function showResponse() {
+            document.getElementById('finalBtn').style.display = 'none';
+            setTimeout(() => {
+                document.getElementById('responseMessage').classList.add('show');
+            }, 200);
+        }
+
+        // Scroll handling
+        let currentSection = 1;
+        let isScrolling = false;
+
+        window.addEventListener('wheel', (e) => {
+            if (isScrolling) return;
+            
+            if (e.deltaY > 0 && currentSection < 5) {
+                // Scroll down
+                isScrolling = true;
+                currentSection++;
+                goToSection(currentSection);
+                setTimeout(() => { isScrolling = false; }, 1000);
+            } else if (e.deltaY < 0 && currentSection > 1) {
+                // Scroll up
+                isScrolling = true;
+                currentSection--;
+                goToSection(currentSection);
+                setTimeout(() => { isScrolling = false; }, 1000);
+            }
+        });
+
+        // Hide scroll indicator on last section
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.target.id === 'section5' && entry.isIntersecting) {
+                    document.getElementById('scrollIndicator').style.display = 'none';
+                } else if (!entry.isIntersecting) {
+                    document.getElementById('scrollIndicator').style.display = 'block';
+                }
+            });
+        });
+
+        observer.observe(document.getElementById('section5'));
+
+        // Initialize
+        window.onload = () => {
+            createStars();
+            const text = "Je n'ai pas été à la hauteur ce jour-là…";
+            typeWriter(text, document.getElementById('typewriter'));
+        };
+
+        // Touch support for mobile
+        let touchStartY = 0;
+        let touchEndY = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.changedTouches[0].screenY;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            if (isScrolling) return;
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeDistance = touchStartY - touchEndY;
+            
+            if (Math.abs(swipeDistance) > 50) {
+                if (swipeDistance > 0 && currentSection < 5) {
+                    // Swipe up
+                    isScrolling = true;
+                    currentSection++;
+                    goToSection(currentSection);
+                    setTimeout(() => { isScrolling = false; }, 1000);
+                } else if (swipeDistance < 0 && currentSection > 1) {
+                    // Swipe down
+                    isScrolling = true;
+                    currentSection--;
+                    goToSection(currentSection);
+                    setTimeout(() => { isScrolling = false; }, 1000);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
